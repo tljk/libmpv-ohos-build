@@ -1,5 +1,5 @@
 diff --git a/src/dispatch.c b/src/dispatch.c
-index 218b556a..38fb627c 100644
+index 4bae988..e9564aa 100644
 --- a/src/dispatch.c
 +++ b/src/dispatch.c
 @@ -323,7 +323,8 @@ static void generate_shaders(pl_dispatch dp,
@@ -29,15 +29,15 @@ index 218b556a..38fb627c 100644
      if (has_nofmt)
          ADD(pre, "#extension GL_EXT_shader_image_load_formatted : enable\n");
      if (has_gather && !gpu->glsl.gles)
-@@ -471,6 +475,7 @@ static void generate_shaders(pl_dispatch dp,
+@@ -479,6 +483,7 @@ static void generate_shaders(pl_dispatch dp,
                  [PL_SAMPLER_NORMAL][3]  = "sampler3D",
                  [PL_SAMPLER_RECT][2]    = "sampler2DRect",
                  [PL_SAMPLER_EXTERNAL][2] = "samplerExternalOES",
-+                [PL_SAMPLER_EXTERNAL_YUV][2] = "highp __samplerExternal2DY2YEXT",
++                [PL_SAMPLER_EXTERNAL_YUV][2] = "__samplerExternal2DY2YEXT",
              };
  
              pl_tex tex = sd->binding.object;
-@@ -887,6 +892,11 @@ static struct pass *finalize_pass(pl_dispatch dp, pl_shader sh,
+@@ -895,6 +900,11 @@ static struct pass *finalize_pass(pl_dispatch dp, pl_shader sh,
          struct pl_desc *desc = &params.descriptors[i];
          *desc = sh->descs.elem[i].desc;
          desc->binding = binding[pl_desc_namespace(dp->gpu, desc->type)]++;
@@ -50,7 +50,7 @@ index 218b556a..38fb627c 100644
  
      // Finalize the shader and look it up in the pass cache
 diff --git a/src/include/libplacebo/gpu.h b/src/include/libplacebo/gpu.h
-index fcaca197..c0d8b2ca 100644
+index fcaca19..c0d8b2c 100644
 --- a/src/include/libplacebo/gpu.h
 +++ b/src/include/libplacebo/gpu.h
 @@ -735,6 +735,7 @@ enum pl_sampler_type {
@@ -85,7 +85,7 @@ index fcaca197..c0d8b2ca 100644
  
  // Framebuffer blending mode (for raster passes)
 diff --git a/src/include/libplacebo/opengl.h b/src/include/libplacebo/opengl.h
-index 168281e1..c50908f8 100644
+index 168281e..c50908f 100644
 --- a/src/include/libplacebo/opengl.h
 +++ b/src/include/libplacebo/opengl.h
 @@ -201,6 +201,11 @@ struct pl_opengl_wrap_params {
@@ -101,10 +101,10 @@ index 168281e1..c50908f8 100644
  
  #define pl_opengl_wrap_params(...) (&(struct pl_opengl_wrap_params) { __VA_ARGS__ })
 diff --git a/src/include/libplacebo/vulkan.h b/src/include/libplacebo/vulkan.h
-index a121da30..ddd83768 100644
+index c5b3a1d..065c326 100644
 --- a/src/include/libplacebo/vulkan.h
 +++ b/src/include/libplacebo/vulkan.h
-@@ -500,6 +500,16 @@ struct pl_vulkan_wrap_params {
+@@ -507,6 +507,16 @@ struct pl_vulkan_wrap_params {
      // pl_fmt. If no compatible pl_fmt is found, wrapping will fail.
      VkFormat format;
  
@@ -122,7 +122,7 @@ index a121da30..ddd83768 100644
      // pl_tex capabilities to include whatever it can, as determined by the set
      // of enabled usage flags.
 diff --git a/src/opengl/gpu_tex.c b/src/opengl/gpu_tex.c
-index 69e118bf..36977de0 100644
+index 69e118b..36977de 100644
 --- a/src/opengl/gpu_tex.c
 +++ b/src/opengl/gpu_tex.c
 @@ -718,12 +718,16 @@ pl_tex pl_opengl_wrap(pl_gpu gpu, const struct pl_opengl_wrap_params *params)
@@ -143,19 +143,19 @@ index 69e118bf..36977de0 100644
  
      if (can_fbo && !tex_gl->fbo) {
 diff --git a/src/shaders.c b/src/shaders.c
-index d27134ac..058ef7b6 100644
+index 1421740..3151209 100644
 --- a/src/shaders.c
 +++ b/src/shaders.c
-@@ -642,6 +642,7 @@ static const char *samplers2D[] = {
+@@ -651,6 +651,7 @@ static const char *samplers2D[] = {
      [PL_SAMPLER_NORMAL]     = "sampler2D",
      [PL_SAMPLER_RECT]       = "sampler2DRect",
      [PL_SAMPLER_EXTERNAL]   = "samplerExternalOES",
-+    [PL_SAMPLER_EXTERNAL_YUV] = "highp __samplerExternal2DY2YEXT",
++    [PL_SAMPLER_EXTERNAL_YUV] = "__samplerExternal2DY2YEXT",
  };
  
  ident_t sh_subpass(pl_shader sh, pl_shader sub)
 diff --git a/src/vulkan/gpu.h b/src/vulkan/gpu.h
-index 0318eaea..33d04946 100644
+index 90d6e1d..f22f849 100644
 --- a/src/vulkan/gpu.h
 +++ b/src/vulkan/gpu.h
 @@ -111,6 +111,7 @@ struct pl_tex_vk {
@@ -167,7 +167,7 @@ index 0318eaea..33d04946 100644
      VkFramebuffer framebuffer;
      // for vk_tex_upload/download fallback code
 diff --git a/src/vulkan/gpu_pass.c b/src/vulkan/gpu_pass.c
-index 99188020..e92fdba4 100644
+index 9918802..e92fdba 100644
 --- a/src/vulkan/gpu_pass.c
 +++ b/src/vulkan/gpu_pass.c
 @@ -338,6 +338,8 @@ pl_pass vk_pass_create(pl_gpu gpu, const struct pl_pass_params *params)
@@ -201,10 +201,10 @@ index 99188020..e92fdba4 100644
              .imageLayout = tex_vk->layout,
          };
 diff --git a/src/vulkan/gpu_tex.c b/src/vulkan/gpu_tex.c
-index 4e19298a..27560e1a 100644
+index 321b284..545d520 100644
 --- a/src/vulkan/gpu_tex.c
 +++ b/src/vulkan/gpu_tex.c
-@@ -101,7 +101,8 @@ static void vk_tex_destroy(pl_gpu gpu, struct pl_tex_t *tex)
+@@ -113,7 +113,8 @@ static void vk_tex_destroy(pl_gpu gpu, struct pl_tex_t *tex)
      struct pl_tex_vk *tex_vk = PL_PRIV(tex);
  
      vk->DestroyFramebuffer(vk->dev, tex_vk->framebuffer, PL_VK_ALLOC);
@@ -214,7 +214,7 @@ index 4e19298a..27560e1a 100644
      for (int i = 0; i < tex_vk->num_planes; i++)
          vk_tex_deref(gpu, tex->planes[i]);
      if (!tex_vk->external_img) {
-@@ -182,8 +183,10 @@ static bool vk_init_image(pl_gpu gpu, pl_tex tex, pl_debug_tag debug_tag)
+@@ -194,8 +195,10 @@ static bool vk_init_image(pl_gpu gpu, pl_tex tex, pl_debug_tag debug_tag)
              },
          };
  
@@ -227,7 +227,7 @@ index 4e19298a..27560e1a 100644
      }
  
      if (params->renderable) {
-@@ -1289,12 +1292,14 @@ skip_blocking:
+@@ -1303,12 +1306,14 @@ skip_blocking:
  
  pl_tex pl_vulkan_wrap(pl_gpu gpu, const struct pl_vulkan_wrap_params *params)
  {
@@ -248,7 +248,7 @@ index 4e19298a..27560e1a 100644
          }
      }
  
-@@ -1361,6 +1366,9 @@ pl_tex pl_vulkan_wrap(pl_gpu gpu, const struct pl_vulkan_wrap_params *params)
+@@ -1375,6 +1380,9 @@ pl_tex pl_vulkan_wrap(pl_gpu gpu, const struct pl_vulkan_wrap_params *params)
      tex_vk->held = !fmt->num_planes;
      tex_vk->img = params->image;
      tex_vk->img_fmt = params->format;
