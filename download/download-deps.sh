@@ -97,7 +97,7 @@ fi
 # ffmpeg
 if [ ! -d ffmpeg ]; then
   echo "Downloading ffmpeg..."
-  git -c advice.detachedHead=false clone -q --depth 1 -b $V_FFMPEG https://code.ffmpeg.org/ErBWs/FFmpeg.git ffmpeg > /dev/null
+  git -c advice.detachedHead=false clone -q --depth 1 -b $V_FFMPEG https://github.com/tljk/FFmpeg.git ffmpeg > /dev/null
 else
   echo "ffmpeg already exists, skipping."
 fi
@@ -127,6 +127,28 @@ if [ ! -d lua ]; then
   rm lua.tar.gz
 else
   echo "lua already exists, skipping."
+fi
+
+# nghttp2
+if [ ! -d nghttp2 ]; then
+  echo "Downloading nghttp2..."
+  wget -qO nghttp2.tar.xz https://github.com/nghttp2/nghttp2/releases/download/v$V_NGHTTP2/nghttp2-$V_NGHTTP2.tar.xz
+  mkdir nghttp2
+  tar -C nghttp2 --strip-components=1 -Jxf nghttp2.tar.xz
+  rm nghttp2.tar.xz
+else
+  echo "nghttp2 already exists, skipping."
+fi
+
+# curl
+if [ ! -d curl ]; then
+  echo "Downloading curl..."
+  wget -qO curl.tar.xz https://curl.se/download/curl-$V_CURL.tar.xz
+  mkdir curl
+  tar -C curl --strip-components=1 -Jxf curl.tar.xz
+  rm curl.tar.xz
+else
+  echo "curl already exists, skipping."
 fi
 
 # mpv

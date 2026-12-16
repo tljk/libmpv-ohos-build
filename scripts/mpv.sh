@@ -20,7 +20,7 @@ fi
 mkdir -p .build
 cd .build
 
-meson setup .. \
+meson setup --reconfigure .. \
   --cross-file $ROOT_DIR/libmpv/arm64-crossfile.ini \
   --prefix=$DEST/mpv \
   --default-library shared \
@@ -30,6 +30,7 @@ meson setup .. \
   -Degl-ohos=enabled \
   -Dvulkan=enabled \
   -Dshaderc=enabled \
+  -Dlibcurl=enabled \
   -Dlua=enabled \
   -Dgpl=false \
   -Dbuild-date=false \

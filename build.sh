@@ -25,4 +25,6 @@ set -eu
 
 # mpv
 ./scripts/lua.sh build
+./scripts/nghttp2.sh build
+./scripts/curl.sh build
 ./scripts/mpv.sh build

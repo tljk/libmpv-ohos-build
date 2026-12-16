@@ -24,8 +24,10 @@ V_LCMS=lcms2.17
 V_SHADERC=v2025.4
 
 # mpv
-V_FFMPEG=feat-ohos-n8.0
+V_FFMPEG=feat-ohos-n8.0.4
 V_LIBASS=0.17.4
 V_LIBPLACEBO=v7.387.0
 V_LUA=5.2.4
+V_NGHTTP2=1.71.0
+V_CURL=8.24.0
 V_MPV=feat-ohos-0.42.0
